@@ -1,3 +1,7 @@
+## 0.12.0
+
+- `device.identify()` now refreshes itself when the app comes back to the foreground: if the last call is at least 5 minutes old (`identifyRefreshAfter`), the SDK sends it again with the same `externalCustomerId`, `phoneNumber`, `visitorId` and `deviceAttributes` (never the old location). Protegey links a transaction to the customer's last `identify()` of the past ~15 minutes, so a payment made long after app start used to show no device data. Silent and never throws. New `refreshOnResume` parameter (default `true`) and `device.stopRefreshOnResume()` (call it on logout). Calling `identify()` right before a payment is still recommended.
+
 ## 0.11.0
 
 - `protegey_sdk_location` 0.2.0: `protegey.location.update(externalCustomerId: ...)` (an extension on `Protegey`, so the core SDK still has no location dependency). It reads the position like `ProtegeyLocation.current()` and, if there is one, sends it with `device.identify(externalCustomerId:, location:)`. It never throws and returns the `DeviceLocation` it sent, or null (no position, permission refused, error). Call it at app start / resume and right before a payment: a transaction your backend reports server-to-server for the same customer within about 15 minutes reuses that position. `ProtegeyLocation.current()` is unchanged.

@@ -92,7 +92,19 @@ not from this SDK — it carries the full-privilege API key, and your backend al
 authoritative transaction data (amount, currency, parties) since it's the one processing it.
 Calling `device.identify()` above is this app's actual job: as long as your backend sends the
 same `externalCustomerId` when it reports the transaction a few minutes later, Protegey picks up
-this device/session signal automatically — nothing to relay yourself. `protegey.transactions`
+this device/session signal automatically — nothing to relay yourself.
+
+That link only holds for about 15 minutes after the last `identify()`. The SDK keeps it alive by
+itself: when the app comes back to the foreground at least 5 minutes after the last call, it sends
+`identify()` again for the same customer (silent, never throws; turn it off with
+`refreshOnResume: false`, stop it on logout with `device.stopRefreshOnResume()`). A customer can
+still stay in the foreground longer than that, so also call `identify()` right before a payment:
+
+```dart
+await protegey.device.identify(externalCustomerId: 'cust-9981'); // then start the payment
+```
+
+`protegey.transactions`
 still exists on this client for a quick local/sandbox test, but shipping a real app through it
 means embedding your secret key in the app bundle, which this package does nothing to restrict
 (see Security below) — use one of the server-side SDKs (`@protegey/sdk`, PHP, Java) instead.
