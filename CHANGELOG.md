@@ -1,3 +1,7 @@
+## 0.13.0
+
+- `TransactionInput`: optional risk context, sent only when given — `paymentInstrument` (`PaymentInstrument`: `type`, `id` — hashed on receipt, never stored as sent — `holderMatchesCustomer`, `country`), `accountActivity` (`AccountActivity`: `lastAddressChangeAt`, `lastPayoutDetailsChangeAt`, `failedLoginsLast24h`, `failedPaymentsLast24h`, `limitIncreaseRequestsLast30d`, `selfExcluded`) and `bet` (`BetDetails`, betting only: `sport`, `marketType`, `odds`, `status`, `eventStartAt`). A rule on a field you never send simply never fires. As before, report real transactions from your backend.
+
 ## 0.12.0
 
 - `device.identify()` now refreshes itself when the app comes back to the foreground: if the last call is at least 5 minutes old (`identifyRefreshAfter`), the SDK sends it again with the same `externalCustomerId`, `phoneNumber`, `visitorId` and `deviceAttributes` (never the old location). Protegey links a transaction to the customer's last `identify()` of the past ~15 minutes, so a payment made long after app start used to show no device data. Silent and never throws. New `refreshOnResume` parameter (default `true`) and `device.stopRefreshOnResume()` (call it on logout). Calling `identify()` right before a payment is still recommended.

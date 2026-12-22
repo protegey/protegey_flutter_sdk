@@ -275,4 +275,22 @@ void main() {
       expect(result.deviceAction, DeviceAction.hardChallenge);
     });
   });
+
+  test('TransactionInput sends the optional risk context only when given', () {
+    final json = TransactionInput(
+      externalTransactionId: 'tx',
+      externalCustomerId: 'c',
+      direction: TransactionDirection.debit,
+      amount: 10,
+      transactionType: 'bet',
+      paymentInstrument: const PaymentInstrument(type: 'card', id: 'fp_1', holderMatchesCustomer: false, country: 'GH'),
+      accountActivity: AccountActivity(failedLoginsLast24h: 3, lastPayoutDetailsChangeAt: DateTime.utc(2026, 12, 21, 9)),
+      bet: const BetDetails(sport: 'football', odds: 2.5, status: 'placed'),
+    ).toJson();
+
+    expect(json['paymentInstrument'], {'type': 'card', 'id': 'fp_1', 'holderMatchesCustomer': false, 'country': 'GH'});
+    expect(json['accountActivity'], {'lastPayoutDetailsChangeAt': '2026-12-21T09:00:00.000Z', 'failedLoginsLast24h': 3});
+    expect(json['bet'], {'sport': 'football', 'odds': 2.5, 'status': 'placed'});
+    expect(_baseInput().toJson().containsKey('paymentInstrument'), isFalse);
+  });
 }

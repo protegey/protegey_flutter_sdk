@@ -281,6 +281,16 @@ class TransactionInput {
   /// account/account-drain signal). Only meaningful for a DEBIT. Omit if unknown.
   final num? accountBalanceBefore;
 
+  /// Optional risk context — the card / wallet / bank account the money moved with. A rule on a
+  /// field you never send simply never fires.
+  final PaymentInstrument? paymentInstrument;
+
+  /// Optional risk context — what happened on the customer's account around this transaction.
+  final AccountActivity? accountActivity;
+
+  /// Optional, betting only — the bet this transaction is (or pays out).
+  final BetDetails? bet;
+
   const TransactionInput({
     required this.externalTransactionId,
     required this.externalCustomerId,
@@ -306,6 +316,9 @@ class TransactionInput {
     this.lastEmailChangeAt,
     this.lastPhoneChangeAt,
     this.accountBalanceBefore,
+    this.paymentInstrument,
+    this.accountActivity,
+    this.bet,
   });
 
   Map<String, dynamic> toJson() => {
@@ -333,6 +346,98 @@ class TransactionInput {
         if (lastEmailChangeAt != null) 'lastEmailChangeAt': lastEmailChangeAt!.toUtc().toIso8601String(),
         if (lastPhoneChangeAt != null) 'lastPhoneChangeAt': lastPhoneChangeAt!.toUtc().toIso8601String(),
         if (accountBalanceBefore != null) 'accountBalanceBefore': accountBalanceBefore,
+        if (paymentInstrument != null) 'paymentInstrument': paymentInstrument!.toJson(),
+        if (accountActivity != null) 'accountActivity': accountActivity!.toJson(),
+        if (bet != null) 'bet': bet!.toJson(),
+      };
+}
+
+/// The instrument the money moved with. Every field optional.
+class PaymentInstrument {
+  /// card, mobile_money, bank_transfer, e_wallet, voucher, crypto… — free text, max 32.
+  final String? type;
+
+  /// A stable identifier of the instrument on YOUR side (card fingerprint/token, wallet or account
+  /// number), max 128. Hashed on receipt, never stored as sent — it only lets Protegey recognise
+  /// the same instrument again.
+  final String? id;
+
+  /// false when the name on the instrument is not your customer's (third-party card, someone
+  /// else's wallet). Leave null when you don't know.
+  final bool? holderMatchesCustomer;
+
+  /// Country that issued the instrument (card BIN country, wallet operator country) — ISO 3166-1 alpha-2.
+  final String? country;
+
+  const PaymentInstrument({this.type, this.id, this.holderMatchesCustomer, this.country});
+
+  Map<String, dynamic> toJson() => {
+        if (type != null) 'type': type,
+        if (id != null) 'id': id,
+        if (holderMatchesCustomer != null) 'holderMatchesCustomer': holderMatchesCustomer,
+        if (country != null) 'country': country,
+      };
+}
+
+/// Account events around the transaction, as your systems saw them. Every field optional.
+class AccountActivity {
+  final DateTime? lastAddressChangeAt;
+
+  /// Last change of where the customer withdraws to (payout account, beneficiary wallet).
+  final DateTime? lastPayoutDetailsChangeAt;
+  final int? failedLoginsLast24h;
+  final int? failedPaymentsLast24h;
+
+  /// Requests to raise a deposit/spending limit over the last 30 days.
+  final int? limitIncreaseRequestsLast30d;
+
+  /// The customer is self-excluded or in a cooling-off period (responsible gaming).
+  final bool? selfExcluded;
+
+  const AccountActivity({
+    this.lastAddressChangeAt,
+    this.lastPayoutDetailsChangeAt,
+    this.failedLoginsLast24h,
+    this.failedPaymentsLast24h,
+    this.limitIncreaseRequestsLast30d,
+    this.selfExcluded,
+  });
+
+  Map<String, dynamic> toJson() => {
+        if (lastAddressChangeAt != null) 'lastAddressChangeAt': lastAddressChangeAt!.toUtc().toIso8601String(),
+        if (lastPayoutDetailsChangeAt != null) 'lastPayoutDetailsChangeAt': lastPayoutDetailsChangeAt!.toUtc().toIso8601String(),
+        if (failedLoginsLast24h != null) 'failedLoginsLast24h': failedLoginsLast24h,
+        if (failedPaymentsLast24h != null) 'failedPaymentsLast24h': failedPaymentsLast24h,
+        if (limitIncreaseRequestsLast30d != null) 'limitIncreaseRequestsLast30d': limitIncreaseRequestsLast30d,
+        if (selfExcluded != null) 'selfExcluded': selfExcluded,
+      };
+}
+
+/// Betting only. Every field optional.
+class BetDetails {
+  /// football, basketball, tennis, virtual, casino… — free text, max 32.
+  final String? sport;
+
+  /// match_result, over_under, correct_score, handicap, live… — free text, max 32.
+  final String? marketType;
+
+  /// Decimal odds, at least 1 (2.50 = stake × 2.5 if won).
+  final num? odds;
+
+  /// placed, won, lost, void, cashed_out, refunded — free text, max 32.
+  final String? status;
+
+  /// When the event starts — a bet placed after it is an in-play bet.
+  final DateTime? eventStartAt;
+
+  const BetDetails({this.sport, this.marketType, this.odds, this.status, this.eventStartAt});
+
+  Map<String, dynamic> toJson() => {
+        if (sport != null) 'sport': sport,
+        if (marketType != null) 'marketType': marketType,
+        if (odds != null) 'odds': odds,
+        if (status != null) 'status': status,
+        if (eventStartAt != null) 'eventStartAt': eventStartAt!.toUtc().toIso8601String(),
       };
 }
 
